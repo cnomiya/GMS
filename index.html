@@ -744,7 +744,7 @@ button, canvas { touch-action: manipulation; }
   // the rhino and the horse are guests: they appear only after 20 lines, speak once, then a cow returns
   var RARE = COWS.reduce(function (a, c, i) { if (/^(サイ|ウマ)/.test(c.desc)) a.push(i); return a; }, []);
   function isRare(i) { return RARE.indexOf(i) >= 0; }
-  var spokenTotal = parseInt(load("moo-spoken", "0"), 10) || 0;
+  var spokenTotal = 0; // counted per launch: not saved, so closing the app or reloading the page starts over
   function nextRandomCow() {
     for (var tries = 0; tries < COWS.length * 3; tries++) {
       if (!cowDeck.length) cowDeck = deckOf(COWS.length);
@@ -766,7 +766,7 @@ button, canvas { touch-action: manipulation; }
     if (mode === "random") {
       if (spokenOnCow >= runLength) { setCow(nextRandomCow(), false); resetRandomRun(); }
       spokenOnCow++;
-      spokenTotal++; save("moo-spoken", String(spokenTotal));
+      spokenTotal++;
     }
     showLine(nextLine(), withSound);
   }
