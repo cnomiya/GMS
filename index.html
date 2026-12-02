@@ -263,7 +263,23 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .jog { display: none; }
 .skin-7 .jog:active { filter: brightness(.85); }
 
-/* ---------- settings panel (outside the device) ---------- */
+
+/* preferences: an in-app dialog on the LCD */
+.prefs-body { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.prefs .row { gap: 4px 6px; }
+.prefs .row > .lbl { width: 100%; font-size: 11px; color: var(--scr-1); }
+.prefs .seg { gap: 4px; }
+.prefs .seg button, .prefs .mini {
+  font-family: var(--font-pixel); font-size: 12px; color: var(--scr-0); background: transparent;
+  border: 1.5px solid var(--scr-0); border-radius: 6px; padding: 2px 6px; cursor: pointer;
+}
+.prefs .seg button[aria-pressed="true"] { background: var(--scr-0); color: var(--scr-3); border-color: var(--scr-0); }
+.prefs select { font-family: var(--font-pixel); font-size: 12px; background: var(--scr-3); color: var(--scr-0); border: 1.5px solid var(--scr-0); border-radius: 6px; padding: 2px 4px; flex: 1; min-width: 0; }
+.prefs .credit { color: var(--scr-1); font-size: 10px; border-top: 1px dashed var(--scr-1); padding-top: 6px; }
+.prefs .credit a { color: var(--scr-0); }
+.onscreen { gap: 6px; }
+.onscreen .lcd-btn { padding-left: 12px; padding-right: 12px; }
+/* ---------- (legacy) settings styles ---------- */
 .panel { background: var(--panel); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .row > .lbl { width: 5.5em; font-size: 12px; color: var(--panel-dim); flex: none; }
@@ -299,7 +315,7 @@ button, canvas { touch-action: manipulation; }
         <div class="titlebar"><span class="tab">GMS</span></div>
         <canvas id="cow" width="160" height="100" aria-label="しゃべる牛"></canvas>
         <div class="bubble" aria-live="polite"><div class="say-wrap"><span id="say"></span><span class="caret">▮</span></div></div>
-        <div class="onscreen"><button class="lcd-btn" id="next" type="button">つぎ</button><button class="lcd-btn" id="aboutLcd" type="button">情報</button></div>
+        <div class="onscreen"><button class="lcd-btn" id="next" type="button">つぎ</button><button class="lcd-btn" id="prefsLcd" type="button">設定</button><button class="lcd-btn" id="aboutLcd" type="button">情報</button></div>
         <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
           <div class="about-box">
             <div class="about-title" id="aboutTitle">GMSについて</div>
@@ -314,11 +330,26 @@ button, canvas { touch-action: manipulation; }
             <button class="lcd-btn about-ok" id="aboutOk" type="button">OK</button>
           </div>
         </div>
+        <div class="about prefs" id="prefs" role="dialog" aria-modal="true" aria-labelledby="prefsTitle" hidden>
+          <div class="about-box">
+            <div class="about-title" id="prefsTitle">設定</div>
+            <div class="prefs-body">
+              <div class="row"><span class="lbl" id="lbl-skins">機種</span><div class="seg" id="skins"></div></div>
+              <div class="row"><span class="lbl" id="lbl-modes">画像の表示</span><div class="seg" id="modes"></div></div>
+              <div class="row"><span class="lbl" id="lbl-lang">言語</span><div class="seg" id="langs"></div></div>
+              <div class="row" id="pickRow"><span class="lbl" id="lbl-pick">画像を指定</span><button class="mini" id="prev" type="button" aria-label="前の牛">◀</button><select id="pick" aria-label="牛を選ぶ"></select><button class="mini" id="nextCow" type="button" aria-label="次の牛">▶</button></div>
+              <div class="row"><span class="lbl" id="lbl-fsize">文字サイズ</span><div class="seg" id="fsizes"></div></div>
+              <div class="row"><span class="lbl" id="lbl-sounds">音</span><div class="seg" id="sounds"></div></div>
+              <p class="credit" id="credit"></p>
+            </div>
+            <button class="lcd-btn about-ok" id="prefsOk" type="button">OK</button>
+          </div>
+        </div>
       </div>
       <div class="silk">
         <div class="silk-col">
           <span class="silk-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8 8 2.5 14 8M4 7v6.5h8V7"/></svg></span>
-          <button class="silk-ico" type="button" id="menuBtn" aria-label="GMSについて"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/></svg></button>
+          <button class="silk-ico" type="button" id="menuBtn" aria-label="設定"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/></svg></button>
         </div>
         <div class="graffiti" aria-hidden="true"><span>abc</span><span>123</span></div>
         <div class="silk-col" aria-hidden="true">
@@ -338,18 +369,8 @@ button, canvas { touch-action: manipulation; }
     </div>
   </div>
 
-  <p class="hint" id="hint">「つぎ」・丸ボタン・牛・スペースキーで次のひとこと。▲▼で画像を切り替え。「情報」か≡ボタンでアプリの説明。</p>
+  <p class="hint" id="hint">「つぎ」・丸ボタン・牛・スペースキーで次のひとこと。▲▼で画像を切り替え。「設定」か≡で設定、「情報」でアプリの説明。</p>
 
-  <div class="panel">
-    <div class="row"><span class="lbl" id="lbl-skins">機種</span><div class="seg" id="skins"></div></div>
-    <div class="row"><span class="lbl" id="lbl-modes">画像の表示</span><div class="seg" id="modes"></div></div>
-    <div class="row"><span class="lbl" id="lbl-lang">言語</span><div class="seg" id="langs"></div></div>
-    <div class="row" id="pickRow"><span class="lbl" id="lbl-pick">画像を指定</span><button class="mini" id="prev" type="button" aria-label="前の牛">◀</button><select id="pick" aria-label="牛を選ぶ"></select><button class="mini" id="nextCow" type="button" aria-label="次の牛">▶</button></div>
-    <div class="row"><span class="lbl" id="lbl-fsize">文字サイズ</span><div class="seg" id="fsizes"></div></div>
-    <div class="row"><span class="lbl" id="lbl-sounds">音</span><div class="seg" id="sounds"></div></div>
-    <div class="row"><span class="lbl" id="lbl-about">情報</span><div class="seg"><button type="button" id="aboutBtn">GMSについて</button></div></div>
-    <p class="credit" id="credit"></p>
-  </div>
 </div>
 
 <script>
@@ -483,15 +504,15 @@ button, canvas { touch-action: manipulation; }
   var DESC_EN = ["Registered cow, photo, 1909", "Show cow, photo, 1900s", "With owner, photo, 1911", "Photo, 1916", "Horse (piebald pony)", "Photo, 1905", "Print, early 1900s", "Calf, photo, Seattle, 1909", "Modern photo (USDA)", "Line drawing", "Modern photo (Quebec)", "Print, 1885", "Illustration, 1913", "Modern photo (red and white cow)", "Rhino (white rhinoceros)", "Print, 1887, no. 1", "Print, 1887, no. 2", "Print, 1887, no. 3", "Print, 1887, no. 4", "Print, 1887, no. 5", "Print, 1887, no. 6", "Print, 1887, no. 7", "Print, 1887, no. 8", "Print, 1887, no. 9"];
   var LIC_EN = {"パブリックドメイン": "Public domain", "著作権の制限なし（No known copyright restrictions）": "No known copyright restrictions"};
   var I18N = {
-    ja: { title: "GMS Remembered", next: "つぎ", info: "情報", aboutTitle: "GMSについて", aboutBtn: "GMSについて",
-      hint: "「つぎ」・丸ボタン・牛・スペースキーで次のひとこと。▲▼で画像を切り替え。「情報」か≡ボタンでアプリの説明。",
-      lbl: { fsize: "文字サイズ", skins: "機種", modes: "画像の表示", pick: "画像を指定", sounds: "音", about: "情報", lang: "言語" },
+    ja: { title: "GMS Remembered", next: "つぎ", info: "情報", prefs: "設定", aboutTitle: "GMSについて", aboutBtn: "GMSについて",
+      hint: "「つぎ」・丸ボタン・牛・スペースキーで次のひとこと。▲▼で画像を切り替え。「設定」か≡で設定、「情報」でアプリの説明。",
+      lbl: { fsize: "文字サイズ", skins: "機種", modes: "画像の表示", pick: "画像を指定", sounds: "音", lang: "言語" },
       random: "ランダム", fixed: "指定", cowAria: "しゃべる牛", nextAria: "つぎのひとこと", prevCow: "前の牛", nextCow: "次の牛", pickAria: "牛を選ぶ",
       skins: ["初期型 1996", "薄型メタル 1999", "カラー 2001", "高解像度 2003", "半透明グリーン 1999", "半透明オレンジ 1999", "横型折りたたみ 2003"],
       about: null },
-    en: { title: "GMS Remembered", next: "Next", info: "Info", aboutTitle: "About GMS", aboutBtn: "About GMS",
-      hint: "Next, the round buttons, the cow, or the space bar: next line. ▲▼ switch images. Info or ≡ shows what this is.",
-      lbl: { fsize: "Text size", skins: "Model", modes: "Images", pick: "Image", sounds: "Sound", about: "Info", lang: "Language" },
+    en: { title: "GMS Remembered", next: "Next", info: "Info", prefs: "Prefs", aboutTitle: "About GMS", aboutBtn: "About GMS",
+      hint: "Next, the round buttons, the cow, or the space bar: next line. ▲▼ switch images. Prefs or ≡ opens settings, Info shows what this is.",
+      lbl: { fsize: "Text size", skins: "Model", modes: "Images", pick: "Image", sounds: "Sound", lang: "Language" },
       random: "Random", fixed: "Pick", cowAria: "Talking cow", nextAria: "Next line", prevCow: "Previous cow", nextCow: "Next cow", pickAria: "Choose a cow",
       skins: ["Original 1996", "Slim metal 1999", "Color 2001", "Hi-res 2003", "Clear green 1999", "Clear orange 1999", "Landscape clamshell 2003"],
       about: '<p class="about-name">GMS</p><p>Golden Milk Shower Remembered</p>' +
@@ -564,8 +585,9 @@ button, canvas { touch-action: manipulation; }
   }
   // on phones, scale the whole device so it fills the screen width
   function fitDevice() {
-    if (window.innerWidth > 520) { device.style.zoom = ""; return; }
+    if (window.innerWidth > 520) { device.style.zoom = ""; device.style.width = ""; return; }
     var base = skin === "7" ? 380 : 300, avail = Math.min(document.documentElement.clientWidth, window.innerWidth) - 20;
+    device.style.width = base + "px"; // fixed layout width, then scale it to the screen
     device.style.zoom = String(Math.max(0.8, avail / base));
   }
   window.addEventListener("resize", fitDevice);
@@ -601,10 +623,10 @@ button, canvas { touch-action: manipulation; }
   function renderLang() {
     var L = I18N[lang];
     document.documentElement.lang = lang;
-    setText("next", L.next); setText("aboutLcd", L.info); setText("aboutTitle", L.aboutTitle); setText("aboutBtn", L.aboutBtn); setText("hint", L.hint);
+    setText("next", L.next); setText("aboutLcd", L.info); setText("aboutTitle", L.aboutTitle); setText("prefsLcd", L.prefs); setText("prefsTitle", L.prefs); setText("hint", L.hint);
     Object.keys(L.lbl).forEach(function (k) { setText("lbl-" + k, L.lbl[k]); });
     $("aboutBody").innerHTML = L.about || jaAbout;
-    setAria("#cow", L.cowAria); setAria("[data-hw]", L.nextAria); setAria("#menuBtn", L.aboutBtn);
+    setAria("#cow", L.cowAria); setAria("[data-hw]", L.nextAria); setAria("#menuBtn", L.prefs);
     setAria("#prev, #up", L.prevCow); setAria("#nextCow, #down", L.nextCow); setAria("#pick", L.pickAria); setAria("#jog", lang === "en" ? "Jog dial: press for the next line, scroll to switch images" : "ジョグダイヤル：押すと次のひとこと、回すと画像を切り替え");
     seg($("langs"), [{ id: "ja", name: "日本語" }, { id: "en", name: "English" }], lang, function (id) {
       if (id === lang) return; lang = id; save("moo-lang", id); renderLang(); renderSkin(); renderMode(); renderPick(); showLine(lastIdx, false);
@@ -683,8 +705,13 @@ button, canvas { touch-action: manipulation; }
   var aboutEl = $("about"), lastFocus = null;
   function openAbout() { lastFocus = document.activeElement; aboutEl.hidden = false; aboutEl.querySelector(".about-box").scrollTop = 0; $("aboutOk").focus({ preventScroll: true }); }
   function closeAbout() { aboutEl.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  $("menuBtn").addEventListener("click", openAbout);
-  $("aboutBtn").addEventListener("click", openAbout);
+  var prefsEl = $("prefs");
+  function openPrefs() { lastFocus = document.activeElement; aboutEl.hidden = true; prefsEl.hidden = false; prefsEl.querySelector(".about-box").scrollTop = 0; $("prefsOk").focus({ preventScroll: true }); }
+  function closePrefs() { prefsEl.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  $("menuBtn").addEventListener("click", openPrefs);
+  $("prefsLcd").addEventListener("click", openPrefs);
+  $("prefsOk").addEventListener("click", closePrefs);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !prefsEl.hidden) closePrefs(); });
   $("aboutLcd").addEventListener("click", openAbout);
   $("aboutOk").addEventListener("click", closeAbout);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !aboutEl.hidden) closeAbout(); });
