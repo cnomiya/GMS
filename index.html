@@ -277,12 +277,12 @@ select { font-family: var(--font-pixel); font-size: 12px; background: #24272a; c
 .credit { margin: 0; font-size: 10px; line-height: 1.6; color: var(--panel-dim); overflow-wrap: anywhere; }
 .credit a { color: var(--accent); }
 .hint { margin: 0; font-size: 11px; color: var(--panel-dim); text-align: center; }
-@media (max-width: 420px) { .device { zoom: 1; } }
+@media (max-width: 520px) { .wrap { max-width: none; } body { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-top: max(12px, env(safe-area-inset-top, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 </style>
 <style>
 /* standalone (home-screen) app: respect the notch / home indicator, no double-tap zoom */
-body { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+body { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 button, canvas { touch-action: manipulation; }
 </style>
 </head>
@@ -517,7 +517,7 @@ button, canvas { touch-action: manipulation; }
   function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "on") !== "off";
+  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "off") === "on";
   var lang = load("moo-lang", (navigator.language || "ja").slice(0, 2) === "ja" ? "ja" : "en"); if (!I18N[lang]) lang = "ja";
   var fsize = load("moo-fsize", "13"); if (["12","13","14","15","16"].indexOf(fsize) < 0) fsize = "13";
   var cur = Math.max(0, Math.min(COWS.length - 1, parseInt(load("moo-cow-i", "0"), 10) || 0));
@@ -562,8 +562,15 @@ button, canvas { touch-action: manipulation; }
       el.appendChild(b);
     });
   }
+  // on phones, scale the whole device so it fills the screen width
+  function fitDevice() {
+    if (window.innerWidth > 520) { device.style.zoom = ""; return; }
+    var base = skin === "7" ? 380 : 300, avail = Math.min(document.documentElement.clientWidth, window.innerWidth) - 20;
+    device.style.zoom = String(Math.max(0.8, avail / base));
+  }
+  window.addEventListener("resize", fitDevice);
   function renderSkin() {
-    device.className = "device skin-" + skin;
+    device.className = "device skin-" + skin; fitDevice();
     var s = SKINS.filter(function (x) { return x.id === skin; })[0] || SKINS[0];
     $("led").className = "led" + (s.led ? " on" : "");
     seg($("skins"), SKINS.map(function (x, i) { return { id: x.id, name: I18N[lang].skins[i] }; }), skin, function (id) { skin = id; save("moo-skin", id); renderSkin(); });

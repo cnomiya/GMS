@@ -20,7 +20,7 @@ i = src.index('</style>') + len('</style>')
 extra_css = '''
 <style>
 /* standalone (home-screen) app: respect the notch / home indicator, no double-tap zoom */
-body { padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+body { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 button, canvas { touch-action: manipulation; }
 </style>
 </head>
