@@ -598,7 +598,7 @@ button, canvas { touch-action: manipulation; }
   function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "off") === "on";
+  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "on") !== "off";
   var lang = load("moo-lang", (navigator.language || "ja").slice(0, 2) === "ja" ? "ja" : "en"); if (!I18N[lang]) lang = "ja";
   var fsize = load("moo-fsize", "13"); if (["12","13","14","15","16"].indexOf(fsize) < 0) fsize = "13";
   var cur = Math.max(0, Math.min(COWS.length - 1, parseInt(load("moo-cow-i", "0"), 10) || 0));
@@ -741,15 +741,24 @@ button, canvas { touch-action: manipulation; }
     return lastIdx;
   }
   function lineText(i) { return (lang === "en" ? LINES_EN : LINES)[i]; }
+  // the rhino and the horse are guests: they appear only after 20 lines, speak once, then a cow returns
+  var RARE = COWS.reduce(function (a, c, i) { if (/^(サイ|ウマ)/.test(c.desc)) a.push(i); return a; }, []);
+  function isRare(i) { return RARE.indexOf(i) >= 0; }
+  var spokenTotal = parseInt(load("moo-spoken", "0"), 10) || 0;
   function nextRandomCow() {
-    if (!cowDeck.length) cowDeck = deckOf(COWS.length);
-    var i = cowDeck.pop();
-    if (i === cur && COWS.length > 1) { if (!cowDeck.length) cowDeck = deckOf(COWS.length); i = cowDeck.pop(); }
-    return i;
+    for (var tries = 0; tries < COWS.length * 3; tries++) {
+      if (!cowDeck.length) cowDeck = deckOf(COWS.length);
+      var i = cowDeck.pop();
+      if (i === cur) continue;
+      if (isRare(i) && (spokenTotal < 20 || isRare(cur))) continue;
+      return i;
+    }
+    return (cur + 1) % COWS.length;
   }
+  function randomCowOnly() { var i; do { i = Math.floor(Math.random() * COWS.length); } while (isRare(i)); return i; }
   // random mode: the cow changes after it has spoken 2 or 3 times
   var spokenOnCow = 0, runLength = 2 + Math.floor(Math.random() * 2);
-  function resetRandomRun() { spokenOnCow = 0; runLength = 2 + Math.floor(Math.random() * 2); }
+  function resetRandomRun() { spokenOnCow = 0; runLength = isRare(cur) ? 1 : 2 + Math.floor(Math.random() * 2); }
 
   var count = 0, typing = null;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -757,6 +766,7 @@ button, canvas { touch-action: manipulation; }
     if (mode === "random") {
       if (spokenOnCow >= runLength) { setCow(nextRandomCow(), false); resetRandomRun(); }
       spokenOnCow++;
+      spokenTotal++; save("moo-spoken", String(spokenTotal));
     }
     showLine(nextLine(), withSound);
   }
@@ -798,7 +808,7 @@ button, canvas { touch-action: manipulation; }
     if (e.key === "ArrowDown" && e.target === document.body) { e.preventDefault(); $("down").click(); }
   });
 
-  if (mode === "random") cur = Math.floor(Math.random() * COWS.length);
+  if (mode === "random") cur = randomCowOnly();
   renderLang(); renderMode(); renderSound(); renderFsize(); renderSkin();
   speak(false);
 })();
