@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, and the web font on first use.
-const CACHE = "gms-v1";
+const CACHE = "gms-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
