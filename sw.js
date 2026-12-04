@@ -1,5 +1,5 @@
 // Offline support: cache the app shell, and the web font on first use.
-const CACHE = "gms-v3";
+const CACHE = "gms-__GMS_COMMIT_SHA__"; // the Pages workflow puts the commit here, so each deploy gets a fresh cache
 const SHELL = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
