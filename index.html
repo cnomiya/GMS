@@ -724,8 +724,10 @@ button, canvas { touch-action: manipulation; }
   function deckOf(n) { var d = []; for (var i = 0; i < n; i++) d.push(i); for (var j = n - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), t = d[j]; d[j] = d[k]; d[k] = t; } return d; }
   var cowDeck = [], lineDeck = (function () {
     try {
+      // v2: an earlier build could start a fresh visitor on a deck of only the 60 newest lines; start those decks over once
+      if (load("moo-deck-v", "") !== "2") { save("moo-deck-v", "2"); save("moo-deck", "[]"); }
       var d = JSON.parse(load("moo-deck", "[]")), n = parseInt(load("moo-deck-n", "121"), 10) || 121;
-      if (Array.isArray(d) && d.every(function (x) { return x === (x | 0) && x >= 0 && x < LINES.length; })) {
+      if (Array.isArray(d) && d.length && d.every(function (x) { return x === (x | 0) && x >= 0 && x < LINES.length; })) {
         // lines added since the deck was saved: shuffle them into the remaining deck
         for (var i = n; i < LINES.length; i++) d.splice(Math.floor(Math.random() * (d.length + 1)), 0, i);
         save("moo-deck-n", String(LINES.length));
