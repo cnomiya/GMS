@@ -103,6 +103,8 @@ canvas { display: block; width: 100%; max-width: 100%; aspect-ratio: 160 / 100; 
 .about-body p { margin: 0 0 6px; }
 .about-name { font-size: 26px; text-align: center; letter-spacing: .2em; margin-bottom: 0 !important; line-height: 1.2; }
 .about-body .about-name + p { text-align: center; font-size: 11px; margin-bottom: 10px; }
+.about-ver { margin: 0 12px 6px; font-size: 10px; color: var(--scr-1); overflow-wrap: anywhere; }
+.about-ver a { color: var(--scr-0); }
 .about-ok { align-self: flex-start; margin: 2px 12px 10px; }
 /* silk-screened writing area: printed on the same glass as the display */
 .screen-bezel { display: flex; flex-direction: column; gap: 0; }
@@ -327,6 +329,7 @@ button, canvas { touch-action: manipulation; }
               <p>元のGMSについての情報は、インターネット上ではほとんど見つかりませんでした。作者や当時の配布元、遊んでいた思い出をご存じの方は、ぜひSNSなどでつぶやいてください。</p>
               <p>元のアプリを作った方へ、感謝を込めて。</p>
             </div>
+            <p class="about-ver" id="aboutVer"></p>
             <button class="lcd-btn about-ok" id="aboutOk" type="button">OK</button>
           </div>
         </div>
@@ -678,6 +681,16 @@ button, canvas { touch-action: manipulation; }
     $("pick").value = String(cur);
   }
   var jaAbout = $("aboutBody").innerHTML;
+  // replaced with the deployed commit by the GitHub Pages workflow; left as-is in previews
+  var BUILD = { sha: "__GMS_COMMIT_SHA__", date: "__GMS_COMMIT_DATE__", repo: "https://github.com/cnomiya/GMS" };
+  function renderVersion() {
+    var el = $("aboutVer"), dev = BUILD.sha.indexOf("__") === 0;
+    el.textContent = (lang === "en" ? "Build: " : "バージョン：");
+    if (dev) { el.appendChild(document.createTextNode(lang === "en" ? "preview (not deployed)" : "プレビュー版（未公開）")); return; }
+    var a = document.createElement("a"); a.href = BUILD.repo + "/commit/" + BUILD.sha; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = BUILD.sha.slice(0, 7); el.appendChild(a);
+    el.appendChild(document.createTextNode(" (" + BUILD.date + ")"));
+  }
   function setText(id, v) { $(id).textContent = v; }
   function setAria(sel, v) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (e) { e.setAttribute("aria-label", v); }); }
   function renderLang() {
@@ -685,7 +698,7 @@ button, canvas { touch-action: manipulation; }
     document.documentElement.lang = lang;
     setText("next", L.next); setText("aboutLcd", L.info); setText("aboutTitle", L.aboutTitle); setText("prefsLcd", L.prefs); setText("prefsTitle", L.prefs); setText("hint", L.hint);
     Object.keys(L.lbl).forEach(function (k) { setText("lbl-" + k, L.lbl[k]); });
-    $("aboutBody").innerHTML = L.about || jaAbout;
+    $("aboutBody").innerHTML = L.about || jaAbout; renderVersion();
     setAria("#cow", L.cowAria); setAria("[data-hw]", L.nextAria); setAria("#menuBtn", L.prefs);
     setAria("#prev, #up", L.prevCow); setAria("#nextCow, #down", L.nextCow); setAria("#pick", L.pickAria); setAria("#jog", lang === "en" ? "Jog dial: press for the next line, scroll to switch images" : "ジョグダイヤル：押すと次のひとこと、回すと画像を切り替え");
     seg($("langs"), [{ id: "ja", name: "日本語" }, { id: "en", name: "English" }], lang, function (id) {

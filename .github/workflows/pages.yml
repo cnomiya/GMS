@@ -1,0 +1,38 @@
+name: Deploy to GitHub Pages
+
+# Publishes the site and stamps the commit it was built from into the About screen.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp the commit into the site
+        run: |
+          mkdir _site
+          cp index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png _site/
+          DATE=$(TZ=Asia/Tokyo git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M')
+          sed -i "s/__GMS_COMMIT_SHA__/${GITHUB_SHA}/g; s/__GMS_COMMIT_DATE__/${DATE} JST/g" _site/index.html _site/sw.js
+          grep -q "${GITHUB_SHA}" _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
