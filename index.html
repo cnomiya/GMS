@@ -343,6 +343,7 @@ button, canvas { touch-action: manipulation; }
               <div class="row"><span class="lbl" id="lbl-lang">言語</span><div class="seg" id="langs"></div></div>
               <div class="row"><span class="lbl" id="lbl-fsize">文字サイズ</span><div class="seg" id="fsizes"></div></div>
               <div class="row"><span class="lbl" id="lbl-sounds">音</span><div class="seg" id="sounds"></div></div>
+              <div class="row"><span class="lbl" id="lbl-starts">起動時</span><div class="seg" id="starts"></div></div>
               <p class="credit" id="credit"></p>
             </div>
             <button class="lcd-btn about-ok" id="prefsOk" type="button">OK</button>
@@ -569,14 +570,14 @@ button, canvas { touch-action: manipulation; }
   var I18N = {
     ja: { title: "GMS Remembered", next: "つぎ", info: "情報", prefs: "設定", aboutTitle: "GMSについて", aboutBtn: "GMSについて",
       hint: "「つぎ」・丸ボタン・牛・スペースキーで次のひとこと。▲▼で画像を切り替え。「設定」か≡で設定、「情報」でアプリの説明。",
-      lbl: { fsize: "文字サイズ", skins: "機種", modes: "画像の表示", pick: "画像を指定", sounds: "音", lang: "言語" },
-      random: "ランダム", fixed: "指定", cowAria: "しゃべる牛", nextAria: "つぎのひとこと", prevCow: "前の牛", nextCow: "次の牛", pickAria: "牛を選ぶ",
+      lbl: { fsize: "文字サイズ", skins: "機種", modes: "画像の表示", pick: "画像を指定", sounds: "音", lang: "言語", starts: "起動時" },
+      random: "ランダム", fixed: "指定", starts: ["押すまで待つ", "少し待つ", "すぐ話す"], cowAria: "しゃべる牛", nextAria: "つぎのひとこと", prevCow: "前の牛", nextCow: "次の牛", pickAria: "牛を選ぶ",
       skins: ["初期型 1996", "薄型メタル 1999", "カラー 2001", "高解像度 2003", "半透明グリーン 1999", "半透明オレンジ 1999", "横型折りたたみ 2003"],
       about: null },
     en: { title: "GMS Remembered", next: "Next", info: "Info", prefs: "Prefs", aboutTitle: "About GMS", aboutBtn: "About GMS",
       hint: "Next, the round buttons, the cow, or the space bar: next line. ▲▼ switch images. Prefs or ≡ opens settings, Info shows what this is.",
-      lbl: { fsize: "Text size", skins: "Model", modes: "Images", pick: "Image", sounds: "Sound", lang: "Language" },
-      random: "Random", fixed: "Pick", cowAria: "Talking cow", nextAria: "Next line", prevCow: "Previous cow", nextCow: "Next cow", pickAria: "Choose a cow",
+      lbl: { fsize: "Text size", skins: "Model", modes: "Images", pick: "Image", sounds: "Sound", lang: "Language", starts: "On launch" },
+      random: "Random", fixed: "Pick", starts: ["Wait for tap", "After a pause", "Right away"], cowAria: "Talking cow", nextAria: "Next line", prevCow: "Previous cow", nextCow: "Next cow", pickAria: "Choose a cow",
       skins: ["Original 1996", "Slim metal 1999", "Color 2001", "Hi-res 2003", "Clear green 1999", "Clear orange 1999", "Landscape clamshell 2003"],
       about: '<p class="about-name">GMS</p><p>Golden Milk Shower Remembered</p>' +
         '<p>A remake, from memory, of "GMS (Golden Milk Shower)", a Palm OS app in which a cow says surreal one-liners.</p>' +
@@ -601,7 +602,7 @@ button, canvas { touch-action: manipulation; }
   function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "on") !== "off";
+  var skin = load("moo-skin", "1"), mode = load("moo-mode", "random"), soundOn = load("moo-sound", "on") !== "off", startMode = load("moo-start", "tap");
   var lang = load("moo-lang", (navigator.language || "ja").slice(0, 2) === "ja" ? "ja" : "en"); if (!I18N[lang]) lang = "ja";
   var fsize = load("moo-fsize", "13"); if (["12","13","14","15","16"].indexOf(fsize) < 0) fsize = "13";
   var cur = Math.max(0, Math.min(COWS.length - 1, parseInt(load("moo-cow-i", "0"), 10) || 0));
@@ -672,6 +673,9 @@ button, canvas { touch-action: manipulation; }
   function renderSound() {
     seg($("sounds"), [{ id: "on", name: "ON" }, { id: "off", name: "OFF" }], soundOn ? "on" : "off", function (id) { soundOn = id === "on"; save("moo-sound", id); renderSound(); });
   }
+  function renderStart() {
+    seg($("starts"), ["tap", "delay", "now"].map(function (v, i) { return { id: v, name: I18N[lang].starts[i] }; }), startMode, function (id) { startMode = id; save("moo-start", id); renderStart(); });
+  }
   function renderPick() {
     $("pick").innerHTML = "";
     COWS.forEach(function (c, i) {
@@ -702,7 +706,7 @@ button, canvas { touch-action: manipulation; }
     setAria("#cow", L.cowAria); setAria("[data-hw]", L.nextAria); setAria("#menuBtn", L.prefs);
     setAria("#prev, #up", L.prevCow); setAria("#nextCow, #down", L.nextCow); setAria("#pick", L.pickAria); setAria("#jog", lang === "en" ? "Jog dial: press for the next line, scroll to switch images" : "ジョグダイヤル：押すと次のひとこと、回すと画像を切り替え");
     seg($("langs"), [{ id: "ja", name: "日本語" }, { id: "en", name: "English" }], lang, function (id) {
-      if (id === lang) return; lang = id; save("moo-lang", id); renderLang(); renderSkin(); renderMode(); renderPick(); showLine(lastIdx, false);
+      if (id === lang) return; lang = id; save("moo-lang", id); renderLang(); renderSkin(); renderMode(); renderStart(); renderPick(); showLine(lastIdx, false);
     });
   }
   renderPick();
@@ -777,7 +781,9 @@ button, canvas { touch-action: manipulation; }
 
   var count = 0, typing = null;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var startTimer = null;
   function speak(withSound) {
+    clearTimeout(startTimer);
     if (mode === "random") {
       if (spokenOnCow >= runLength) { setCow(nextRandomCow(), false); resetRandomRun(); }
       spokenOnCow++;
@@ -824,8 +830,10 @@ button, canvas { touch-action: manipulation; }
   });
 
   if (mode === "random") cur = randomCowOnly();
-  renderLang(); renderMode(); renderSound(); renderFsize(); renderSkin();
-  speak(false);
+  renderLang(); renderMode(); renderSound(); renderStart(); renderFsize(); renderSkin();
+  // on launch: "tap" waits for the first press (the bubble shows only the cursor), "delay" speaks after a pause, "now" speaks at once
+  if (startMode === "now") speak(false);
+  else if (startMode === "delay") startTimer = setTimeout(function () { speak(false); }, 2500);
 })();
 </script>
 
